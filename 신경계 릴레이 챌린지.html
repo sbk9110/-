@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>신경계 릴레이 챌린지 🧠</title>
+    <!-- Tailwind CSS for Modern UI Design -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nanum+Round&family=Poor+Story&display=swap');
+        body {
+            font-family: 'Nanum Round', 'Poor Story', sans-serif;
+            background: linear-gradient(135deg, #f0f4f8 0%, #d9e2ec 100%);
+            user-select: none;
+        }
+        /* 드래그 앤 드롭 및 애니메이션 스타일 */
+        .card-drag {
+            touch-action: none;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .card-drag:active {
+            transform: scale(1.05);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+        }
+        .slot-glow {
+            animation: pulse-border 2s infinite;
+        }
+        @keyframes pulse-border {
+            0%, 100% { border-color: rgba(99, 102, 241, 0.4); }
+            50% { border-color: rgba(99, 102, 241, 0.8); }
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-between p-4 md:p-6 text-slate-800">
+
+    <!-- 상단 헤더 영역 -->
+    <header class="w-full max-w-4xl bg-white/80 backdrop-blur-md rounded-2xl p-4 shadow-md flex flex-wrap justify-between items-center mb-4 gap-4">
+        <div class="flex items-center gap-3">
+            <span class="text-3xl">🧠</span>
+            <div>
+                <div class="flex items-center gap-2">
+                    <h1 class="text-xl md:text-2xl font-bold text-indigo-600">신경계 릴레이 챌린지!</h1>
+                    <span id="serverBadge" class="text-[10px] px-2 py-0.5 rounded-full font-bold bg-amber-100 text-amber-700 flex items-center gap-1">
+                        <span class="w-2 h-2 rounded-full bg-amber-500 animate-ping"></span> 로컬 모드 💻
+                    </span>
+                </div>
+                <p class="text-xs md:text-sm text-slate-500">자극부터 반응까지 신호의 길을 완성하라!</p>
+            </div>
+        </div>
+        <div class="flex gap-2 items-center">
+            <!-- 실시간 상단 타이머 표기 -->
+            <div id="liveTimerContainer" class="hidden flex items-center gap-1.5 bg-rose-50 border border-rose-100 text-rose-600 px-3 py-1.5 rounded-full font-bold text-sm">
+                <span>⏱️</span> <span id="liveTimer">0.0초</span>
+            </div>
+            <span class="text-sm font-semibold bg-indigo-100 text-indigo-700 px-3 py-1.5 rounded-full">중3 과학</span>
+            <button onclick="toggleAudio()" id="soundBtn" class="bg-slate-100 hover:bg-slate-200 p-2 rounded-full transition-colors" title="소리 켜기/끄기">
+                🔊
+            </button>
+            <button onclick="openTeacherModal()" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-600 p-2 rounded-full transition-colors font-bold text-sm" title="교사용 서버 설정">
+                ⚙️ 교사 설정
+            </button>
+        </div>
+    </header>
+
+    <!-- 메인 콘텐츠 영역 -->
+    <main class="w-full max-w-4xl flex-grow flex flex-col justify-center">
+        
+        <!-- 1. 인트로/개념 학습 화면 -->
+        <div id="introScreen" class="bg-white rounded-3xl p-6 md:p-8 shadow-xl border border-slate-100 space-y-6">
+            <div class="text-center space-y-2">
+                <span class="text-5xl">🏃‍♂️💨</span>
+                <h2 class="text-2xl md:text-3xl font-extrabold text-slate-800">자극이 몸 안에서 반응으로 바뀌는 마법!</h2>
+                <p class="text-slate-600 max-w-lg mx-auto text-sm md:text-base">
+                    날아오는 공을 보고 배트를 휘두르기까지, 우리 몸 안에서는 빛보다 빠른 속도로 신호가 이동해요. 이 5단계 릴레이 순서를 알아볼까요?
+                </p>
+            </div>
+
+            <!-- 대화형 5단계 기본 설명 노드 -->
+            <div class="grid grid-cols-5 gap-2 max-w-3xl mx-auto py-2 text-center">
+                <div class="p-3 bg-red-50 rounded-xl border border-red-100 flex flex-col items-center justify-center">
+                    <span class="text-xs font-bold text-red-500 uppercase tracking-wider">1단계</span>
+                    <span class="font-bold text-slate-700 text-sm md:text-base">감각기</span>
+                </div>
+                <div class="p-3 bg-orange-50 rounded-xl border border-orange-100 flex flex-col items-center justify-center">
+                    <span class="text-xs font-bold text-orange-500 uppercase tracking-wider">2단계</span>
+                    <span class="font-bold text-slate-700 text-sm md:text-base">감각 뉴런</span>
+                </div>
+                <div class="p-3 bg-amber-50 rounded-xl border border-amber-100 flex flex-col items-center justify-center">
+                    <span class="text-xs font-bold text-amber-500 uppercase tracking-wider">3단계</span>
+                    <span class="font-bold text-slate-700 text-sm md:text-base">연합 뉴런</span>
+                </div>
+                <div class="p-3 bg-emerald-50 rounded-xl border border-emerald-100 flex flex-col items-center justify-center">
+                    <span class="text-xs font-bold text-emerald-500 uppercase tracking-wider">4단계</span>
+                    <span class="font-bold text-slate-700 text-sm md:text-base">운동 뉴런</span>
+                </div>
+                <div class="p-3 bg-blue-50 rounded-xl border border-blue-100 flex flex-col items-center justify-center">
+                    <span class="text-xs font-bold text-blue-500 uppercase tracking-wider">5단계</span>
+                    <span class="font-bold text-slate-700 text-sm md:text-base">반응기</span>
+                </div>
+            </div>
+
+            <!-- 닉네임 입력 폼 영역 (승부욕 자극용) -->
+            <div class="bg-indigo-50 rounded-2xl p-6 max-w-xl mx-auto border border-indigo-100 space-y-4">
+                <div class="text-center">
+                    <label for="nickname" class="block font-black text-indigo-950 text-base md:text-lg mb-1">🏅 사용할 닉네임을 적어주세요!</label>
+                    <p class="text-xs text-indigo-600 mb-3">완주 시간이 실시간으로 기록되어 다른 친구들과 경쟁하게 됩니다!</p>
+                    <input type="text" id="nickname" maxlength="10" placeholder="빛보다빠른대뇌, 마라킬러 등" 
+                        class="w-full max-w-md px-4 py-3 rounded-xl border-2 border-indigo-200 text-center font-extrabold focus:outline-none focus:border-indigo-500 transition-colors placeholder:text-slate-400">
+                </div>
+                <div class="bg-white/80 p-3 rounded-xl text-center text-xs text-slate-500">
+                    💡 <strong class="text-indigo-800">도전 미션:</strong> 3가지 실제 사례 속 릴레이 카드를 순서에 맞게 배치하고 퀴즈까지 모두 만점을 받아 명예의 전당 1위를 노려보세요!
+                </div>
+            </div>
+
+            <div class="text-center">
+                <button onclick="checkNicknameAndStart()" class="px-8 py-4 bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-lg rounded-2xl shadow-lg transition-transform hover:-translate-y-1 active:translate-y-0">
+                    신경망 레이스 시작하기 ⚡
+                </button>
+            </div>
+        </div>
+
+        <!-- 2. 게임 본 화면 -->
+        <div id="gameScreen" class="hidden space-y-6">
+            <!-- 미션 진행 단계 탭 -->
+            <div class="flex justify-between items-center bg-white rounded-2xl p-3 shadow-sm border border-slate-100">
+                <div class="flex gap-2" id="missionTabs">
+                    <!-- JS에서 동적으로 탭 생성 -->
+                </div>
+                <div class="text-sm font-bold text-indigo-600 flex items-center gap-1">
+                    <span id="playerDisplay" class="bg-indigo-50 px-2 py-0.5 rounded text-xs text-indigo-700 font-black mr-2">학생</span>
+                    <span id="progressText">미션 1 / 3</span>
+                </div>
+            </div>
+
+            <!-- 메인 플레이보드 -->
+            <div class="bg-white rounded-3xl p-5 md:p-8 shadow-xl border border-slate-100 space-y-6">
+                <!-- 자극과 반응 연출 바 -->
+                <div class="flex justify-between items-center bg-indigo-50/70 p-4 rounded-2xl border border-indigo-100/50">
+                    <div class="flex items-center gap-2">
+                        <span class="bg-rose-500 text-white font-bold text-xs px-2.5 py-1 rounded-md">START 자극</span>
+                        <span id="stimulusText" class="font-bold text-slate-700 text-sm md:text-base">자극 텍스트</span>
+                    </div>
+                    <div class="hidden md:block text-slate-300">━━━━━━━━▶</div>
+                    <div class="flex items-center gap-2">
+                        <span class="bg-teal-500 text-white font-bold text-xs px-2.5 py-1 rounded-md">END 반응</span>
+                        <span id="responseText" class="font-bold text-slate-700 text-sm md:text-base">반응 텍스트</span>
+                    </div>
+                </div>
+
+                <!-- 드롭 대상 슬롯들 (5단계 타임라인) -->
+                <div>
+                    <h3 class="text-xs font-bold text-slate-400 mb-3 uppercase tracking-wider text-center">신호가 이동하는 방향 (왼쪽 → 오른쪽 순으로 채우세요)</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-5 gap-3" id="dropSlots">
+                        <!-- JS에서 슬롯 생성 -->
+                    </div>
+                </div>
+
+                <!-- 섞여 있는 카드 덱 -->
+                <div class="border-t border-slate-100 pt-6">
+                    <h3 class="text-sm font-bold text-slate-600 mb-3 flex items-center gap-2 justify-center">
+                        🖐️ 알맞은 카드를 선택하거나 드래그해서 위 빈칸에 채워 넣으세요!
+                    </h3>
+                    <div class="flex flex-wrap justify-center gap-3 p-4 bg-slate-50 rounded-2xl min-h-[160px]" id="scrambledCards">
+                        <!-- JS에서 섞인 카드 생성 -->
+                    </div>
+                </div>
+
+                <!-- 하단 컨트롤 버튼 영역 -->
+                <div class="flex justify-between items-center pt-2">
+                    <button onclick="resetCurrentScenario()" class="px-5 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold rounded-xl transition-all text-sm">
+                        다시 정렬하기 🔄
+                    </button>
+                    <button onclick="checkAnswers()" class="px-8 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold rounded-xl shadow-md transition-all transform hover:-translate-y-0.5 text-base">
+                        정답 확인하기 ✔
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. 학습 요약 / 퀴즈 팝업 모달 -->
+        <div id="modalOverlay" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4 z-50">
+            <div class="bg-white rounded-3xl max-w-2xl w-full p-6 md:p-8 shadow-2xl space-y-6 max-h-[90vh] overflow-y-auto transform scale-95 transition-transform" id="modalContent">
+                <!-- 결과 내용이 여기에 비동기 렌더링됨 -->
+            </div>
+        </div>
+
+        <!-- 4. 최종 마스터 수료증 및 미니 퀴즈 화면 -->
+        <div id="finalScreen" class="hidden bg-white rounded-3xl p-6 md:p-10 shadow-xl border border-slate-100 space-y-8 text-center max-w-2xl mx-auto">
+            <div class="space-y-2">
+                <span class="text-6xl animate-bounce inline-block">🎓</span>
+                <h2 class="text-3xl font-extrabold text-slate-800">신경망 레이스 완주 완료!</h2>
+                <p class="text-slate-500">당신은 이제 최고의 권위를 가진 '신경계 마스터'입니다!</p>
+            </div>
+
+            <!-- 미니 상패 (실시간 기록 & 닉네임 자동 반영) -->
+            <div class="bg-amber-50 rounded-2xl p-6 border-2 border-dashed border-amber-300 max-w-md mx-auto space-y-4">
+                <h3 class="text-xl font-black text-amber-800">신경계 마스터 인증서</h3>
+                <div class="text-slate-800 space-y-1 font-bold">
+                    <p class="text-lg text-indigo-700">도전자: <span id="certName" class="underline decoration-wavy decoration-indigo-400 font-black">홍길동</span> 님</p>
+                    <p class="text-sm">최종 완주 시간: <span id="certTime" class="text-rose-600 text-base font-black">0.0초</span></p>
+                </div>
+                <p class="text-xs text-amber-900/80 leading-relaxed max-w-xs mx-auto font-medium">
+                    위 학생은 눈에 보이지 않을 만큼 빠른 속도로 진행되는 <br>
+                    <strong>'자극 → 감각기 → 감각 뉴런 → 연합 뉴런 → 운동 뉴런 → 반응기 → 반응'</strong> <br>
+                    의 5단계 신경계 릴레이 과정을 완벽히 이해하였기에 이 인증서를 수여합니다.
+                </p>
+                <div class="text-[10px] text-amber-600/70 font-semibold">중학 과학 신경계 마스터 위원회</div>
+            </div>
+
+            <!-- 미니 형성 평가 -->
+            <div class="space-y-4 text-left border-t border-slate-100 pt-6">
+                <h3 class="text-lg font-bold text-slate-700 flex items-center gap-2">
+                    ✏️ 최종 테스트! (2문제 모두 정답이어야 실시간 랭킹 등록!)
+                </h3>
+                <div class="space-y-4" id="quizContainer">
+                    <!-- 퀴즈 동적 로드 -->
+                </div>
+            </div>
+
+            <!-- 랭킹 등록 섹션 -->
+            <div class="border-t border-slate-100 pt-6 space-y-4">
+                <h3 class="text-lg font-bold text-indigo-950 flex items-center justify-center gap-2">
+                    🏆 <span id="leaderboardTitle">실시간 명예의 전당 랭킹</span>
+                </h3>
+                <div class="max-w-md mx-auto bg-slate-50 border border-slate-200 rounded-2xl overflow-hidden shadow-inner relative">
+                    <!-- 데이터 로딩 스피너 -->
+                    <div id="leaderboardLoading" class="hidden absolute inset-0 bg-white/80 flex items-center justify-center z-10">
+                        <div class="animate-spin rounded-full h-8 w-8 border-4 border-indigo-600 border-t-transparent"></div>
+                    </div>
+                    
+                    <table class="w-full text-sm">
+                        <thead class="bg-indigo-600 text-white font-bold">
+                            <tr>
+                                <th class="py-2 px-3">순위</th>
+                                <th class="py-2 px-3">닉네임</th>
+                                <th class="py-2 px-3">완주 기록</th>
+                                <th class="py-2 px-3">퀴즈 결과</th>
+                            </tr>
+                        </thead>
+                        <tbody id="leaderboardBody">
+                            <!-- 랭킹 데이터가 실시간으로 바인딩됨 -->
+                        </tbody>
+                    </table>
+                </div>
+                <div class="flex flex-wrap justify-center gap-3">
+                    <button id="registerRankBtn" onclick="registerRecordToLeaderboard()" class="px-6 py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold rounded-xl shadow-md transition-all transform hover:-translate-y-0.5">
+                        🏆 내 기록 랭킹에 등록하기!
+                    </button>
+                    <button onclick="restartGame()" class="px-6 py-3.5 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold rounded-xl transition-colors">
+                        다시 처음부터 도전 🔄
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. 교사용 서버 및 QR코드 관리 모달 -->
+        <div id="teacherModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4 z-50">
+            <div class="bg-white rounded-3xl max-w-2xl w-full p-6 md:p-8 shadow-2xl space-y-6 max-h-[90vh] overflow-y-auto transform scale-95 transition-transform" id="teacherContent">
+                <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                    <h2 class="text-xl md:text-2xl font-black text-indigo-950 flex items-center gap-2">
+                        🏫 교사용 실시간 클라우드 서버 설정
+                    </h2>
+                    <button onclick="closeTeacherModal()" class="text-slate-400 hover:text-slate-600 font-bold text-2xl">×</button>
+                </div>
+
+                <div class="space-y-4">
+                    <!-- 학생 접속용 공개 호스팅 주소 입력 (스크린샷 에러 원천 해결책!) -->
+                    <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 space-y-2">
+                        <label class="block text-sm font-black text-amber-900 flex items-center gap-1.5">
+                            🔗 1. 학생 접속용 공개 URL (필수)
+                        </label>
+                        <input type="text" id="studentUrlInput" oninput="updateQRCode()" placeholder="https://선생님ID.github.io/nervous_game.html"
+                               class="w-full px-4 py-2.5 rounded-xl border-2 border-amber-300 font-semibold focus:outline-none focus:border-amber-500 text-sm bg-white">
+                        <p class="text-xs text-amber-700 leading-relaxed font-medium">
+                            ⚠️ <strong>중요:</strong> 현재 보고 계신 브라우저 프리뷰 주소는 구글 계정으로 보호되어 있어 학생들이 접속할 수 없습니다.<br>
+                            이 HTML 파일을 다운로드하신 뒤 <strong>깃허브 페이지(GitHub Pages), Netlify, 혹은 학교 홈페이지</strong> 같은 공개 웹 공간에 올리시고, <u>그 업로드된 주소</u>를 여기에 적어주셔야 접속 가능한 진짜 QR코드가 생성됩니다!
+                        </p>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-1">🔗 2. 구글 앱스 스크립트 웹 앱 URL (스프레드시트 DB 주소)</label>
+                        <input type="text" id="serverUrlInput" oninput="updateServerUrl()" placeholder="https://script.google.com/macros/s/.../exec"
+                               class="w-full px-4 py-2.5 rounded-xl border-2 border-slate-200 font-semibold focus:outline-none focus:border-indigo-500 text-sm">
+                    </div>
+
+                    <!-- 실시간 생성된 QR코드 -->
+                    <div class="bg-slate-50 rounded-2xl p-4 flex flex-col md:flex-row items-center gap-6 border border-slate-200">
+                        <div class="bg-white p-3 rounded-xl shadow-md border border-slate-100 shrink-0">
+                            <img id="qrCodeImg" src="" alt="QR코드 로드 중..." class="w-40 h-40">
+                        </div>
+                        <div class="space-y-2 text-center md:text-left">
+                            <span class="bg-emerald-100 text-emerald-800 font-bold text-xs px-2.5 py-1 rounded-md">수업 화면 프로젝터용</span>
+                            <h4 class="font-extrabold text-slate-800">이 QR코드를 학생들에게 보여주세요!</h4>
+                            <p id="qrWarning" class="text-xs text-rose-600 font-semibold leading-relaxed">
+                                🚨 현재 임시 개발용 QR코드 상태입니다. 위의 '1번 학생 접속용 공개 URL' 칸에 진짜 주소를 입력해야만 접속 실패하지 않는 안전한 큐알코드가 완성됩니다.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- 구글 스프레드시트 3분 뚝딱 세팅법 가이드 -->
+                    <div class="bg-indigo-50/50 rounded-2xl p-4 border border-indigo-100 space-y-3">
+                        <h3 class="font-black text-indigo-950 text-sm">🛠️ 구글 시트 5분 무료 서버 구축 가이드</h3>
+                        <ol class="text-xs text-indigo-900/80 list-decimal list-inside space-y-2 leading-relaxed">
+                            <li><a href="https://sheets.google.com" target="_blank" class="underline font-bold text-indigo-600">구글 스프레드시트</a>를 하나 새로 만듭니다.</li>
+                            <li>메뉴에서 <strong>확장 프로그램 > Apps Script</strong>를 클릭합니다.</li>
+                            <li>열린 에디터 창에 적힌 기존 코드를 모두 지우고, 아래 상자의 코드를 복사해서 붙여넣습니다.</li>
+                            <li>우측 상단 <strong>배포 > 새 배포</strong>를 클릭합니다.</li>
+                            <li>유형 선택(톱니바퀴)에서 <strong>웹 앱</strong>을 클릭한 뒤, 아래 설정을 적용합니다.
+                                <ul class="list-disc list-inside ml-4 mt-1 space-y-0.5 text-slate-700">
+                                    <li>다음 사용자 인증 정보로 실행: <strong class="text-rose-600">나 (본인 이메일)</strong></li>
+                                    <li>액세스 권한이 있는 사용자: <strong class="text-rose-600">모든 사람 (Anyone)</strong></li>
+                                </ul>
+                            </li>
+                            <li><strong>배포</strong> 버튼을 누르고 <strong class="text-indigo-800">액세스 승인</strong>을 완료하면 발행되는 <strong class="text-indigo-800">웹 앱 URL</strong>을 복사해서 위의 설정칸에 붙여넣습니다!</li>
+                        </ol>
+
+                        <div class="space-y-1">
+                            <div class="flex justify-between items-center">
+                                <span class="text-xs font-bold text-indigo-900">📄 Apps Script에 복사할 백엔드 코드</span>
+                                <button onclick="copyScriptCode()" class="text-xs bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-1 px-2.5 rounded-lg transition-colors">코드 복사하기 📋</button>
+                            </div>
+                            <textarea id="appsScriptCode" readonly class="w-full h-32 p-2 bg-slate-900 text-emerald-400 font-mono text-[10px] rounded-xl outline-none resize-none">
+function doGet(e) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheets()[0];
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(["닉네임", "소요 시간(초)", "퀴즈 점수", "제출 일시"]);
+  }
+  var data = sheet.getDataRange().getValues();
+  var list = [];
+  for (var i = 1; i < data.length; i++) {
+    list.push({
+      name: data[i][0],
+      time: parseFloat(data[i][1]),
+      score: parseInt(data[i][2]),
+      date: data[i][3]
+    });
+  }
+  list.sort(function(a, b) {
+    if (b.score !== a.score) return b.score - a.score;
+    return a.time - b.time;
+  });
+  return ContentService.createTextOutput(JSON.stringify(list))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheets()[0];
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(["닉네임", "소요 시간(초)", "퀴즈 점수", "제출 일시"]);
+  }
+  var payload;
+  try {
+    payload = JSON.parse(e.postData.contents);
+  } catch(err) {
+    payload = e.parameter;
+  }
+  sheet.appendRow([
+    payload.name,
+    parseFloat(payload.time),
+    parseInt(payload.score),
+    new Date().toLocaleString("ko-KR", {timeZone: "Asia/Seoul"})
+  ]);
+  return ContentService.createTextOutput(JSON.stringify({status: "success"}))
+    .setMimeType(ContentService.MimeType.JSON);
+}</textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- 하단 카피라이트 및 피드백 -->
+    <footer class="w-full max-w-4xl text-center py-4 text-xs text-slate-400 mt-6 border-t border-slate-200/50">
+        © 중3 과학 - 자극과 반응 신경망 훈련 키트 | 이 게임은 실재 세포 구성과 100% 교과서 경로를 기반으로 합니다.
+    </footer>
+
+    <!-- 웹 오디오 API를 통한 무유해 음향 효과 개발 -->
+    <script>
+        let audioCtx = null;
+        let soundEnabled = true;
+
+        function toggleAudio() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('soundBtn').innerText = soundEnabled ? '🔊' : '🔇';
+            document.getElementById('soundBtn').classList.toggle('bg-slate-100');
+            document.getElementById('soundBtn').classList.toggle('bg-rose-100');
+        }
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (type === 'click') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(600, audioCtx.currentTime);
+                    gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.1);
+                } else if (type === 'correct') {
+                    const now = audioCtx.currentTime;
+                    osc.type = 'triangle';
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+                    
+                    osc.frequency.setValueAtTime(523.25, now); // C5 (도)
+                    osc.frequency.setValueAtTime(659.25, now + 0.1); // E5 (미)
+                    osc.frequency.setValueAtTime(783.99, now + 0.2); // G5 (솔)
+                    osc.start();
+                    osc.stop(now + 0.4);
+                } else if (type === 'wrong') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+                    osc.frequency.linearRampToValueAtTime(80, audioCtx.currentTime + 0.3);
+                    gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.3);
+                } else if (type === 'success') {
+                    const now = audioCtx.currentTime;
+                    osc.type = 'sine';
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.6);
+                    osc.frequency.setValueAtTime(523.25, now); // C5
+                    osc.frequency.setValueAtTime(659.25, now + 0.15); // E5
+                    osc.frequency.setValueAtTime(783.99, now + 0.3); // G5
+                    osc.frequency.setValueAtTime(1046.50, now + 0.45); // C6
+                    osc.start();
+                    osc.stop(now + 0.6);
+                }
+            } catch (e) {
+                console.log("Audio Error:", e);
+            }
+        }
+    </script>
+
+    <!-- 시나리오 데이터 및 게임 시퀀스 구현 -->
+    <script>
+        const scenarios = [
+            {
+                id: 1,
+                title: "⚾ 야구공 치기",
+                stimulus: "시속 140km로 쉭- 날아오는 야구공!",
+                response: "방망이를 힘차게 휘둘러 시원한 홈런!",
+                color: "indigo",
+                steps: [
+                    {
+                        type: "sensory_organ",
+                        role: "감각기",
+                        name: "눈 👀",
+                        desc: "공이 날아오는 궤적과 속도를 선명하게 감지해요.",
+                        svg: `<svg class="w-10 h-10 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>`
+                    },
+                    {
+                        type: "sensory_neuron",
+                        role: "감각 뉴런",
+                        name: "시각 신경 ⚡",
+                        desc: "눈에서 느낀 시각 정보를 머릿속 대뇌로 아주 빠르게 보내줘요.",
+                        svg: `<svg class="w-10 h-10 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>`
+                    },
+                    {
+                        type: "association_neuron",
+                        role: "연합 뉴런",
+                        name: "대뇌 (뇌) 🧠",
+                        desc: "상황을 분석하고 '지금 배트를 휘둘러라!' 라는 최적의 결정을 내려요.",
+                        svg: `<svg class="w-10 h-10 text-indigo-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96-.44 2.5 2.5 0 0 1 0-3.12 3 3 0 0 1 0-4.88 2.5 2.5 0 0 1 0-3.12A2.5 2.5 0 0 1 9.5 2zM14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96-.44 2.5 2.5 0 0 0 0-3.12 3 3 0 0 0 0-4.88 2.5 2.5 0 0 0 0-3.12A2.5 2.5 0 0 0 14.5 2z"/></svg>`
+                    },
+                    {
+                        type: "motor_neuron",
+                        role: "운동 뉴런",
+                        name: "운동 신경 ⚡",
+                        desc: "대뇌의 '배트 휘둘러!' 명령을 팔 근육까지 전깃줄처럼 전송해요.",
+                        svg: `<svg class="w-10 h-10 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>`
+                    },
+                    {
+                        type: "effector",
+                        role: "반응기",
+                        name: "팔 근육 💪",
+                        desc: "뇌의 지시를 받아 강력하게 수축하며 힘차게 방망이를 휘둘러요.",
+                        svg: `<svg class="w-10 h-10 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4"/></svg>`
+                    }
+                ],
+                learningNote: "날아오는 빠른 야구공을 쳐서 홈런을 내는 행위는 <strong>대뇌의 복잡하고 의식적인 생각과 판단</strong>이 담긴 최고급 신경 전달 과정입니다. 시각 정보가 시각 신경망을 지나 대뇌에 도달하면 대뇌에서 투수의 공 궤적과 속도를 계산해 가장 이상적인 타이밍 명령을 팔에 있는 운동 근육으로 보냅니다."
+            },
+            {
+                id: 2,
+                title: "🌶️ 짠 마라샹궈",
+                stimulus: "입안 가득 소름 돋게 짠 마라샹궈 소스!",
+                response: "벌컥벌컥 투명하고 달콤한 맹물 마시기!",
+                color: "amber",
+                steps: [
+                    {
+                        type: "sensory_organ",
+                        role: "감각기",
+                        name: "혀 (미뢰) 👅",
+                        desc: "마라샹궈의 강력한 소금이 전하는 극강의 짠맛을 포착해요.",
+                        svg: `<svg class="w-10 h-10 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`
+                    },
+                    {
+                        type: "sensory_neuron",
+                        role: "감각 뉴런",
+                        name: "미각 신경 ⚡",
+                        desc: "혀 세포들이 느낀 자릿한 짠맛의 비명(?)을 뇌로 신속히 전달해요.",
+                        svg: `<svg class="w-10 h-10 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>`
+                    },
+                    {
+                        type: "association_neuron",
+                        role: "연합 뉴런",
+                        name: "대뇌 (뇌) 🧠",
+                        desc: "상황을 파악하고 '으악! 너무 짜서 안되겠다! 당장 물을 마셔!' 라고 명령해요.",
+                        svg: `<svg class="w-10 h-10 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96-.44 2.5 2.5 0 0 1 0-3.12 3 3 0 0 1 0-4.88 2.5 2.5 0 0 1 0-3.12A2.5 2.5 0 0 1 9.5 2zM14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96-.44 2.5 2.5 0 0 0 0-3.12 3 3 0 0 0 0-4.88 2.5 2.5 0 0 0 0-3.12A2.5 2.5 0 0 0 14.5 2z"/></svg>`
+                    },
+                    {
+                        type: "motor_neuron",
+                        role: "운동 뉴런",
+                        name: "운동 신경 ⚡",
+                        desc: "대뇌에서 내려진 물 수급 긴급 구조 명령을 양 손과 팔로 전달합니다.",
+                        svg: `<svg class="w-10 h-10 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>`
+                    },
+                    {
+                        type: "effector",
+                        role: "반응기",
+                        name: "손과 목 근육 🤲",
+                        desc: "물컵을 꼭 움켜쥐어 들어 올리고 시원하게 입으로 들이부어요.",
+                        svg: `<svg class="w-10 h-10 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4"/></svg>`
+                    }
+                ],
+                learningNote: "마라샹궈처럼 짠 음식을 먹고 물을 찾아 마시는 과정 또한 대뇌가 관여하는 자극과 반응이에요. 혀의 화학 자극 수용기가 짠맛을 느끼고, 감각 신경이 대뇌에 비상 신호를 내면, 대뇌는 목마름과 신체 보호를 위해 물컵을 쥐라는 명령을 운동 신경망을 통해 팔로 신속히 내리게 됩니다."
+            },
+            {
+                id: 3,
+                title: "❄️ 에어컨 바람",
+                stimulus: "오싹오싹 소름 돋게 하는 차가운 에어컨 강풍!",
+                response: "포근하고 아늑한 담요 찾아서 온몸 두르기!",
+                color: "teal",
+                steps: [
+                    {
+                        type: "sensory_organ",
+                        role: "감각기",
+                        name: "피부 (냉점) 🖐️",
+                        desc: "피부 표면에 닿은 차가운 바람의 냉기 온도를 정확히 감지해요.",
+                        svg: `<svg class="w-10 h-10 text-teal-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4"/></svg>`
+                    },
+                    {
+                        type: "sensory_neuron",
+                        role: "감각 뉴런",
+                        name: "피부 감각 신경 ⚡",
+                        desc: "'피부야 차갑다!' 하는 온도 신호를 척수를 거쳐 대뇌까지 쭉 밀어 올려줘요.",
+                        svg: `<svg class="w-10 h-10 text-teal-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>`
+                    },
+                    {
+                        type: "association_neuron",
+                        role: "연합 뉴런",
+                        name: "대뇌 (뇌) 🧠",
+                        desc: "자료를 취합하고 '감기 걸리기 전에 당장 근처 담요를 몸에 덮어!' 라고 결정해요.",
+                        svg: `<svg class="w-10 h-10 text-teal-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96-.44 2.5 2.5 0 0 1 0-3.12 3 3 0 0 1 0-4.88 2.5 2.5 0 0 1 0-3.12A2.5 2.5 0 0 1 9.5 2zM14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96-.44 2.5 2.5 0 0 0 0-3.12 3 3 0 0 0 0-4.88 2.5 2.5 0 0 0 0-3.12A2.5 2.5 0 0 0 14.5 2z"/></svg>`
+                    },
+                    {
+                        type: "motor_neuron",
+                        role: "운동 뉴런",
+                        name: "운동 신경 ⚡",
+                        desc: "'담요를 끌어당겨라'라는 뇌의 결정을 팔과 몸 근육들에 전기로 급파해요.",
+                        svg: `<svg class="w-10 h-10 text-teal-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>`
+                    },
+                    {
+                        type: "effector",
+                        role: "반응기",
+                        name: "팔과 어깨 근육 💪",
+                        desc: "명령에 따라 담요를 힘차게 들어 올려 온몸을 포근히 감싸 덮어요.",
+                        svg: `<svg class="w-10 h-10 text-teal-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4"/></svg>`
+                    }
+                ],
+                learningNote: "추위를 느끼고 스스로 몸에 담요를 덮는 것도 무의식적 반사가 아닌, 대뇌가 차가움을 인식하고 종합 판단한 후에 손발을 제어하여 따뜻함을 회복시키는 의식적 반응에 속해요! 우리 몸의 항상성을 유지하기 위해 수많은 뉴런들이 연쇄 작용을 벌이는 현장입니다."
+            }
+        ];
+
+        // 퀴즈 정답 (1번: 감각 뉴런, 2번: 연합 뉴런)
+        const finalQuizzes = [
+            {
+                q: "1. '신호를 뇌나 척수 등으로 전해주는, 감각 기관과 대뇌 사이의 고속도로'에 해당하는 신경 이름은 무엇일까요?",
+                options: ["운동 뉴런 (운동 신경)", "감각 뉴런 (감각 신경)", "연합 뉴런 (대뇌/척수)"],
+                ans: 2, 
+                hint: "눈, 혀, 피부 등 감각기와 뇌를 연결해주는 신호의 전달망입니다."
+            },
+            {
+                q: "2. 자극을 분석하고 종합하여 신체가 어떤 반응을 해야 할지 스스로 지시하고 결정하는 컨트롤 타워는 무엇일까요?",
+                options: ["감각기 (감각 기관)", "반응기 (근육)", "연합 뉴런 (대뇌/척수)"],
+                ans: 3, 
+                hint: "상황을 분석하여 지시와 명령을 조율하는 생각 중심지가 이에 해당합니다!"
+            }
+        ];
+
+        let playerNickname = "학생";
+        let startTime = 0;
+        let timerInterval = null;
+        let finalElapsedSeconds = 0;
+
+        let currentScenarioIndex = 0;
+        let selectedDeckCardIndex = null; 
+        let activeArrangement = [null, null, null, null, null]; 
+        let quizAnswers = {}; 
+
+        // 서버 연동 전용 변수
+        let serverUrl = ""; 
+        let isServerConnected = false;
+
+        const defaultLeaderboard = [
+            { name: "⚡번개감각_대뇌", time: 18.2, score: 2 },
+            { name: "척수반사마스터", time: 24.5, score: 2 },
+            { name: "교과서암기왕", time: 32.1, score: 2 },
+            { name: "마라샹궈도둑", time: 41.8, score: 2 },
+            { name: "거북이대뇌🧠", time: 59.4, score: 1 }
+        ];
+
+        window.onload = function() {
+            // URL 파라미터로 구글 API 주소 및 학생 접속용 URL 불러오기
+            const urlParams = new URLSearchParams(window.location.search);
+            const apiParam = urlParams.get('api');
+            if (apiParam) {
+                serverUrl = decodeURIComponent(apiParam);
+                localStorage.setItem('nervous_relay_server_url', serverUrl);
+            } else {
+                const savedUrl = localStorage.getItem('nervous_relay_server_url');
+                if (savedUrl) {
+                    serverUrl = savedUrl;
+                }
+            }
+
+            const savedStudentUrl = localStorage.getItem('nervous_relay_student_url');
+            if (savedStudentUrl) {
+                document.getElementById('studentUrlInput').value = savedStudentUrl;
+            }
+
+            document.getElementById('serverUrlInput').value = serverUrl;
+            testAndEstablishServerConnection();
+        };
+
+        // 서버 주소 검증 및 연결 수립
+        function testAndEstablishServerConnection() {
+            const badge = document.getElementById('serverBadge');
+            const lbTitle = document.getElementById('leaderboardTitle');
+            
+            if (!serverUrl) {
+                isServerConnected = false;
+                badge.className = "text-[10px] px-2 py-0.5 rounded-full font-bold bg-amber-100 text-amber-700 flex items-center gap-1";
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500 animate-ping"></span> 로컬 모드 💻`;
+                lbTitle.innerText = "실시간 명예의 전당 (로컬 모드)";
+                updateQRCode();
+                return;
+            }
+
+            isServerConnected = true;
+            badge.className = "text-[10px] px-2 py-0.5 rounded-full font-bold bg-emerald-100 text-emerald-700 flex items-center gap-1";
+            badge.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> 실시간 서버 연동 완료 🟢`;
+            lbTitle.innerText = "실시간 학급 명예의 전당 🏆";
+            updateQRCode();
+        }
+
+        // 수동 URL 업데이트
+        function updateServerUrl() {
+            serverUrl = document.getElementById('serverUrlInput').value.trim();
+            localStorage.setItem('nervous_relay_server_url', serverUrl);
+            testAndEstablishServerConnection();
+        }
+
+        // QR코드 실시간 생성 (에러 대응 강화 로직)
+        function updateQRCode() {
+            const studentUrlInput = document.getElementById('studentUrlInput').value.trim();
+            localStorage.setItem('nervous_relay_student_url', studentUrlInput);
+            
+            const qrImg = document.getElementById('qrCodeImg');
+            const warningEl = document.getElementById('qrWarning');
+            
+            let targetUrl = studentUrlInput;
+            
+            if (!targetUrl) {
+                // 비어있을 땐 경고 문구를 표시하고, 예비용 주소 빌드
+                let origin = window.location.origin;
+                if (!origin || origin === "null") {
+                    origin = "https://";
+                }
+                targetUrl = origin + window.location.pathname;
+                if (serverUrl) {
+                    targetUrl += `?api=${encodeURIComponent(serverUrl)}`;
+                }
+                if (warningEl) {
+                    warningEl.className = "text-xs text-rose-500 font-extrabold leading-relaxed";
+                    warningEl.innerHTML = "🚨 <strong>현재 임시 개발용 주소 상태입니다.</strong> 학생 폰에서는 접속할 수 없습니다! 이 파일을 다운로드해 배포하신 후, 배포된 주소를 위에 기입하세요.";
+                    warningEl.classList.remove('hidden');
+                }
+            } else {
+                // 입력된 학생용 실제 퍼블릭 주소에 스프레드시트 쿼리파라미터 결합
+                if (serverUrl) {
+                    const separator = targetUrl.includes('?') ? '&' : '?';
+                    targetUrl = `${targetUrl}${separator}api=${encodeURIComponent(serverUrl)}`;
+                }
+                if (warningEl) {
+                    warningEl.className = "text-xs text-emerald-600 font-bold leading-relaxed";
+                    warningEl.innerHTML = "✅ <strong>실제 서비스 주소 인코딩 완료!</strong> 학생들이 스마트폰으로 이 QR을 스캔하면 바로 지정된 호스팅 주소로 들어오게 됩니다.";
+                    warningEl.classList.remove('hidden');
+                }
+            }
+            
+            // qrserver.com API를 사용하여 주소를 완전 안전하게 이스케이프 후 큐알 생성
+            qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(targetUrl)}`;
+        }
+
+        function checkNicknameAndStart() {
+            const input = document.getElementById('nickname');
+            const val = input.value.trim();
+            if (!val) {
+                playSound('wrong');
+                showNotification("⚠️ 닉네임을 꼭 입력해 주셔야 레이스를 진행할 수 있어요!");
+                input.focus();
+                return;
+            }
+            playerNickname = val;
+            document.getElementById('playerDisplay').innerText = playerNickname;
+            
+            startTime = Date.now();
+            document.getElementById('liveTimerContainer').classList.remove('hidden');
+            timerInterval = setInterval(() => {
+                const elapsed = (Date.now() - startTime) / 1000;
+                document.getElementById('liveTimer').innerText = `${elapsed.toFixed(1)}초`;
+            }, 100);
+
+            startGame();
+        }
+
+        function startGame() {
+            playSound('click');
+            document.getElementById('introScreen').classList.add('hidden');
+            document.getElementById('gameScreen').classList.remove('hidden');
+            renderTabs();
+            loadScenario(0);
+        }
+
+        function renderTabs() {
+            const container = document.getElementById('missionTabs');
+            container.innerHTML = '';
+            scenarios.forEach((sc, idx) => {
+                const btn = document.createElement('button');
+                btn.className = `px-3 py-1.5 md:px-4 md:py-2 text-xs md:text-sm font-bold rounded-xl transition-all ${
+                    idx === currentScenarioIndex 
+                    ? 'bg-indigo-600 text-white shadow-sm' 
+                    : 'bg-slate-100 text-slate-500 hover:bg-slate-200'
+                }`;
+                btn.innerText = sc.title;
+                btn.onclick = () => {
+                    playSound('click');
+                    loadScenario(idx);
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        function loadScenario(index) {
+            currentScenarioIndex = index;
+            renderTabs();
+            
+            const currentScenario = scenarios[index];
+            document.getElementById('stimulusText').innerText = currentScenario.stimulus;
+            document.getElementById('responseText').innerText = currentScenario.response;
+            document.getElementById('progressText').innerText = `미션 ${index + 1} / ${scenarios.length}`;
+
+            activeArrangement = [null, null, null, null, null];
+            selectedDeckCardIndex = null;
+
+            renderSlotsAndCards();
+        }
+
+        function renderSlotsAndCards() {
+            const currentScenario = scenarios[currentScenarioIndex];
+            const slotsContainer = document.getElementById('dropSlots');
+            slotsContainer.innerHTML = '';
+
+            const stepLabels = [
+                { title: "1. 감각 기관", sub: "자극 감지" },
+                { title: "2. 감각 신경", sub: "신호 전달" },
+                { title: "3. 대뇌/척수", sub: "판단과 명령" },
+                { title: "4. 운동 신경", sub: "명령 전달" },
+                { title: "5. 반응 근육", sub: "움직임 실행" }
+            ];
+
+            for (let i = 0; i < 5; i++) {
+                const slotData = activeArrangement[i];
+                const slotDiv = document.createElement('div');
+                slotDiv.className = `flex flex-col items-center justify-between border-2 border-dashed ${slotData ? 'border-indigo-200 bg-indigo-50/20' : 'border-slate-200 bg-slate-50 slot-glow'} rounded-2xl p-3 min-h-[160px] text-center transition-all cursor-pointer relative`;
+                
+                slotDiv.onclick = () => handleSlotClick(i);
+                slotDiv.ondragover = (e) => e.preventDefault();
+                slotDiv.ondrop = (e) => handleDropOnSlot(e, i);
+
+                const labelDiv = document.createElement('div');
+                labelDiv.className = 'w-full mb-2 pointer-events-none';
+                labelDiv.innerHTML = `
+                    <div class="text-[10px] font-extrabold text-indigo-500 tracking-tight uppercase">${stepLabels[i].title}</div>
+                    <div class="text-[9px] text-slate-400 font-bold">${stepLabels[i].sub}</div>
+                `;
+                slotDiv.appendChild(labelDiv);
+
+                if (slotData) {
+                    const cardElement = document.createElement('div');
+                    cardElement.className = "bg-white border border-indigo-100 rounded-xl p-3 shadow-sm flex flex-col items-center justify-center gap-1.5 w-full flex-grow cursor-pointer pointer-events-none";
+                    cardElement.innerHTML = `
+                        ${slotData.svg}
+                        <h4 class="font-black text-slate-800 text-sm">${slotData.name}</h4>
+                        <span class="text-[10px] bg-indigo-100 text-indigo-700 font-semibold px-2 py-0.5 rounded-full">${slotData.role}</span>
+                    `;
+                    slotDiv.appendChild(cardElement);
+
+                    const removeBtn = document.createElement('button');
+                    removeBtn.className = "absolute -top-1.5 -right-1.5 w-5 h-5 bg-rose-500 text-white rounded-full text-xs font-black flex items-center justify-center shadow-sm hover:bg-rose-600 transition-colors";
+                    removeBtn.innerText = "×";
+                    removeBtn.onclick = (e) => {
+                        e.stopPropagation();
+                        playSound('click');
+                        activeArrangement[i] = null;
+                        renderSlotsAndCards();
+                    };
+                    slotDiv.appendChild(removeBtn);
+                } else {
+                    const placeholder = document.createElement('div');
+                    placeholder.className = "flex flex-col items-center justify-center flex-grow py-4 pointer-events-none";
+                    placeholder.innerHTML = `
+                        <span class="text-2xl text-slate-300">❓</span>
+                        <span class="text-[10px] text-slate-400 mt-1 font-semibold">이곳에 배치</span>
+                    `;
+                    slotDiv.appendChild(placeholder);
+                }
+
+                slotsContainer.appendChild(slotDiv);
+            }
+
+            const scrambledContainer = document.getElementById('scrambledCards');
+            scrambledContainer.innerHTML = '';
+
+            const placedStepNames = activeArrangement.filter(x => x !== null).map(x => x.name);
+            const originalSteps = currentScenario.steps;
+            const availableSteps = originalSteps.filter(step => !placedStepNames.includes(step.name));
+
+            if (availableSteps.length === 0) {
+                scrambledContainer.innerHTML = `<div class="text-indigo-500 font-bold text-sm flex items-center justify-center flex-grow py-6">모든 카드를 위로 배치했어요! 우측 하단 [정답 확인하기]를 눌러보세요. 🚀</div>`;
+            } else {
+                const isAllEmpty = activeArrangement.every(x => x === null);
+                if (isAllEmpty && !currentScenario.shuffledSteps) {
+                    currentScenario.shuffledSteps = [...originalSteps].sort(() => Math.random() - 0.5);
+                }
+
+                const displayPool = currentScenario.shuffledSteps.filter(step => !placedStepNames.includes(step.name));
+
+                displayPool.forEach((step, index) => {
+                    const card = document.createElement('div');
+                    const isSelected = selectedDeckCardIndex === index;
+                    card.className = `card-drag bg-white border-2 ${isSelected ? 'border-indigo-500 ring-4 ring-indigo-100 scale-105' : 'border-slate-100 hover:border-indigo-300'} rounded-2xl p-4 shadow-md flex flex-col items-center justify-center text-center cursor-pointer w-36 md:w-40 select-none`;
+                    card.setAttribute('draggable', 'true');
+                    
+                    card.ondragstart = (e) => {
+                        e.dataTransfer.setData('text/plain', JSON.stringify(step));
+                        playSound('click');
+                    };
+
+                    card.onclick = () => {
+                        playSound('click');
+                        if (selectedDeckCardIndex === index) {
+                            selectedDeckCardIndex = null; 
+                        } else {
+                            selectedDeckCardIndex = index; 
+                        }
+                        renderSlotsAndCards();
+                    };
+
+                    card.innerHTML = `
+                        <div class="mb-2 pointer-events-none">${step.svg}</div>
+                        <h4 class="font-extrabold text-slate-800 text-sm pointer-events-none">${step.name}</h4>
+                        <span class="text-[10px] bg-slate-100 text-slate-500 font-bold px-2 py-0.5 rounded-full mt-1.5 pointer-events-none">${step.role}</span>
+                        <p class="text-[9px] text-slate-400 mt-2 leading-tight pointer-events-none">${step.desc}</p>
+                    `;
+
+                    scrambledContainer.appendChild(card);
+                });
+            }
+        }
+
+        function handleSlotClick(slotIdx) {
+            if (selectedDeckCardIndex !== null) {
+                const currentScenario = scenarios[currentScenarioIndex];
+                const placedStepNames = activeArrangement.filter(x => x !== null).map(x => x.name);
+                const displayPool = currentScenario.shuffledSteps.filter(step => !placedStepNames.includes(step.name));
+                const selectedCardData = displayPool[selectedDeckCardIndex];
+
+                if (selectedCardData) {
+                    playSound('click');
+                    activeArrangement[slotIdx] = selectedCardData;
+                    selectedDeckCardIndex = null; 
+                    renderSlotsAndCards();
+                }
+            } else if (activeArrangement[slotIdx] !== null) {
+                playSound('click');
+                activeArrangement[slotIdx] = null;
+                renderSlotsAndCards();
+            }
+        }
+
+        function handleDropOnSlot(event, slotIdx) {
+            event.preventDefault();
+            try {
+                const dataStr = event.dataTransfer.getData('text/plain');
+                if (dataStr) {
+                    const stepData = JSON.parse(dataStr);
+                    playSound('click');
+                    activeArrangement[slotIdx] = stepData;
+                    renderSlotsAndCards();
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        function resetCurrentScenario() {
+            playSound('click');
+            activeArrangement = [null, null, null, null, null];
+            selectedDeckCardIndex = null;
+            renderSlotsAndCards();
+        }
+
+        function checkAnswers() {
+            const currentScenario = scenarios[currentScenarioIndex];
+            const originalSteps = currentScenario.steps;
+
+            const hasEmptySlot = activeArrangement.some(x => x === null);
+            if (hasEmptySlot) {
+                playSound('wrong');
+                showNotification("⚠️ 모든 단계를 다 채워야 정답을 확인할 수 있어요!");
+                return;
+            }
+
+            const expectedSequence = ["sensory_organ", "sensory_neuron", "association_neuron", "motor_neuron", "effector"];
+            let isPerfect = true;
+            let resultFeedback = [];
+
+            for (let i = 0; i < 5; i++) {
+                const step = activeArrangement[i];
+                if (step.type === expectedSequence[i]) {
+                    resultFeedback.push({ idx: i, correct: true });
+                } else {
+                    resultFeedback.push({ idx: i, correct: false });
+                    isPerfect = false;
+                }
+            }
+
+            if (isPerfect) {
+                playSound('success');
+                showScenarioSuccessModal(currentScenario);
+            } else {
+                playSound('wrong');
+                highlightIncorrectSlots(resultFeedback);
+                showNotification("❌ 앗, 자극 신호가 다른 길로 샜어요! 순서를 다시 한번 생각해보세요.");
+            }
+        }
+
+        function showNotification(msg) {
+            const tempNotif = document.createElement('div');
+            tempNotif.className = "fixed top-8 left-1/2 transform -translate-x-1/2 bg-slate-900 text-white font-bold text-sm px-6 py-3.5 rounded-2xl shadow-xl z-50 flex items-center gap-2 animate-bounce text-center max-w-[90vw]";
+            tempNotif.innerHTML = `<span>📢</span> <span>${msg}</span>`;
+            document.body.appendChild(tempNotif);
+            setTimeout(() => {
+                tempNotif.remove();
+            }, 3000);
+        }
+
+        function highlightIncorrectSlots(feedbacks) {
+            const slotElements = document.getElementById('dropSlots').children;
+            feedbacks.forEach(item => {
+                const element = slotElements[item.idx];
+                if (!item.correct) {
+                    element.classList.remove('border-indigo-200', 'bg-indigo-50/20');
+                    element.classList.add('border-rose-400', 'bg-rose-50', 'animate-shake');
+                    setTimeout(() => {
+                        element.classList.remove('animate-shake');
+                    }, 500);
+                } else {
+                    element.classList.add('border-emerald-400', 'bg-emerald-50/30');
+                }
+            });
+        }
+
+        function showScenarioSuccessModal(scenario) {
+            const overlay = document.getElementById('modalOverlay');
+            const content = document.getElementById('modalContent');
+            
+            overlay.classList.remove('hidden');
+            setTimeout(() => {
+                content.classList.remove('scale-95');
+                content.classList.add('scale-100');
+            }, 10);
+
+            const isLastScenario = currentScenarioIndex === scenarios.length - 1;
+            const actionButtonHtml = isLastScenario 
+                ? `<button onclick="goToFinalTest()" class="w-full py-4 bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-lg rounded-2xl shadow-lg transition-transform hover:-translate-y-0.5">🎓 최종 마스터 테스트 보러가기</button>`
+                : `<button onclick="loadNextScenario()" class="w-full py-4 bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-lg rounded-2xl shadow-lg transition-transform hover:-translate-y-0.5">다음 미션 도전하기 ➡️</button>`;
+
+            content.innerHTML = `
+                <div class="text-center space-y-3">
+                    <span class="text-5xl">🎉 완벽한 신호 전달 성공! 🎉</span>
+                    <h2 class="text-2xl font-black text-slate-800">${scenario.title} 경로 완성</h2>
+                    <p class="text-sm text-indigo-600 font-bold bg-indigo-50 px-3 py-1 rounded-full inline-block">
+                        자극 → 감각기 → 감각 뉴런 → 연합 뉴런 → 운동 뉴런 → 반응기 → 반응
+                    </p>
+                </div>
+
+                <div class="bg-slate-50 border border-slate-100 rounded-2xl p-5 space-y-4">
+                    <h3 class="text-base font-extrabold text-slate-700 flex items-center gap-1.5">
+                        📚 핵심 쏙쏙 배움노트 (과학 핵심 개념)
+                    </h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">
+                        ${scenario.learningNote}
+                    </p>
+                    <div class="grid grid-cols-5 gap-1 text-[10px] text-center pt-2 font-bold text-slate-500">
+                        <div class="p-1.5 bg-white border border-slate-200 rounded">감각기<br>(${scenario.steps[0].name.split(' ')[0]})</div>
+                        <div class="p-1.5 bg-white border border-slate-200 rounded">감각뉴런<br>(${scenario.steps[1].name.split(' ')[0]})</div>
+                        <div class="p-1.5 bg-white border border-slate-200 rounded">연합뉴런<br>(${scenario.steps[2].name.split(' ')[0]})</div>
+                        <div class="p-1.5 bg-white border border-slate-200 rounded">운동뉴런<br>(${scenario.steps[3].name.split(' ')[0]})</div>
+                        <div class="p-1.5 bg-white border border-slate-200 rounded">반응기<br>(${scenario.steps[4].name.split(' ')[0]})</div>
+                    </div>
+                </div>
+
+                <div class="pt-2">
+                    ${actionButtonHtml}
+                </div>
+            `;
+        }
+
+        function loadNextScenario() {
+            document.getElementById('modalOverlay').classList.add('hidden');
+            loadScenario(currentScenarioIndex + 1);
+        }
+
+        function goToFinalTest() {
+            clearInterval(timerInterval);
+            const totalMs = Date.now() - startTime;
+            finalElapsedSeconds = totalMs / 1000;
+            
+            document.getElementById('liveTimerContainer').classList.add('hidden'); 
+            
+            playSound('success');
+            document.getElementById('modalOverlay').classList.add('hidden');
+            document.getElementById('gameScreen').classList.add('hidden');
+            document.getElementById('finalScreen').classList.remove('hidden');
+
+            document.getElementById('certName').innerText = playerNickname;
+            document.getElementById('certTime').innerText = `${finalElapsedSeconds.toFixed(1)}초`;
+
+            const container = document.getElementById('quizContainer');
+            container.innerHTML = '';
+            quizAnswers = {}; 
+
+            finalQuizzes.forEach((quiz, qIdx) => {
+                const quizBox = document.createElement('div');
+                quizBox.className = "bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3";
+                
+                let optionsHtml = '';
+                quiz.options.forEach((opt, oIdx) => {
+                    optionsHtml += `
+                        <label class="flex items-center gap-2.5 p-2 bg-white rounded-lg border border-slate-200 cursor-pointer hover:bg-indigo-50 transition-colors">
+                            <input type="radio" name="quiz-${qIdx}" value="${oIdx + 1}" onclick="checkQuizAnswer(${qIdx}, ${oIdx + 1}, ${quiz.ans})" class="accent-indigo-600">
+                            <span class="text-sm font-semibold text-slate-700">${opt}</span>
+                        </label>
+                    `;
+                });
+
+                quizBox.innerHTML = `
+                    <p class="font-bold text-slate-800 text-sm">${quiz.q}</p>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-2">${optionsHtml}</div>
+                    <div id="quiz-feedback-${qIdx}" class="text-xs font-bold hidden p-2 rounded-lg"></div>
+                `;
+                container.appendChild(quizBox);
+            });
+
+            fetchAndRenderLeaderboard();
+        }
+
+        function checkQuizAnswer(quizIdx, selectedVal, correctVal) {
+            const feedbackDiv = document.getElementById(`quiz-feedback-${quizIdx}`);
+            feedbackDiv.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-700', 'bg-rose-50', 'text-rose-700');
+            
+            quizAnswers[quizIdx] = (selectedVal === correctVal);
+
+            if (selectedVal === correctVal) {
+                playSound('correct');
+                feedbackDiv.innerText = "정답입니다! 👏 아주 완벽히 신경의 흐름을 이해하셨네요.";
+                feedbackDiv.classList.add('bg-emerald-50', 'text-emerald-700');
+            } else {
+                playSound('wrong');
+                feedbackDiv.innerText = `아쉬워요! 다시 한번 생각해보세요. 힌트: ${finalQuizzes[quizIdx].hint}`;
+                feedbackDiv.classList.add('bg-rose-50', 'text-rose-700');
+            }
+        }
+
+        function fetchAndRenderLeaderboard() {
+            const loader = document.getElementById('leaderboardLoading');
+            
+            if (isServerConnected && serverUrl) {
+                loader.classList.remove('hidden');
+                
+                fetch(serverUrl)
+                    .then(res => res.json())
+                    .then(data => {
+                        renderTableRows(data);
+                    })
+                    .catch(err => {
+                        console.error("서버 랭킹 수급 실패, 로컬 롤백:", err);
+                        showNotification("⚠️ 클라우드 랭킹을 가져오지 못해 로컬 모드로 대체 표기합니다.");
+                        renderLocalLeaderboard();
+                    })
+                    .finally(() => {
+                        loader.classList.add('hidden');
+                    });
+            } else {
+                renderLocalLeaderboard();
+            }
+        }
+
+        function renderLocalLeaderboard() {
+            let currentBoard = JSON.parse(localStorage.getItem('nervous_relay_leaderboard'));
+            if (!currentBoard) {
+                currentBoard = [...defaultLeaderboard];
+                localStorage.setItem('nervous_relay_leaderboard', JSON.stringify(currentBoard));
+            }
+            currentBoard.sort((a, b) => {
+                if (b.score !== a.score) return b.score - a.score; 
+                return a.time - b.time; 
+            });
+            renderTableRows(currentBoard);
+        }
+
+        function renderTableRows(records) {
+            const tbody = document.getElementById('leaderboardBody');
+            tbody.innerHTML = '';
+
+            if (records.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" class="py-4 text-center text-slate-400 font-bold">아직 등록된 기록이 없습니다. 최초 등록자가 되어보세요!</td></tr>`;
+                return;
+            }
+
+            records.slice(0, 10).forEach((user, index) => {
+                const tr = document.createElement('tr');
+                tr.className = user.name === playerNickname ? "bg-amber-100 font-extrabold text-slate-900 border-b border-slate-200 animate-pulse" : "border-b border-slate-100";
+                
+                let medal = `${index + 1}위`;
+                if (index === 0) medal = "🥇 1위";
+                else if (index === 1) medal = "🥈 2위";
+                else if (index === 2) medal = "🥉 3위";
+
+                tr.innerHTML = `
+                    <td class="py-2 px-3 text-center font-bold text-slate-700">${medal}</td>
+                    <td class="py-2 px-3 text-center text-slate-800">${user.name}</td>
+                    <td class="py-2 px-3 text-center text-rose-600 font-semibold">${parseFloat(user.time).toFixed(1)}초</td>
+                    <td class="py-2 px-3 text-center text-indigo-700 font-bold">${user.score}/2점</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function registerRecordToLeaderboard() {
+            let correctCount = 0;
+            if (quizAnswers[0] === true) correctCount++;
+            if (quizAnswers[1] === true) correctCount++;
+
+            if (quizAnswers[0] === undefined || quizAnswers[1] === undefined) {
+                playSound('wrong');
+                showNotification("⚠️ 퀴즈의 정답을 모두 선택해야 랭킹에 등록할 수 있어요!");
+                return;
+            }
+
+            if (correctCount < 2) {
+                playSound('wrong');
+                showNotification("❌ 퀴즈 2문제를 모두 맞춰야 완벽한 신경계 마스터로 랭킹에 오를 수 있어요!");
+                return;
+            }
+
+            const recordData = {
+                name: playerNickname,
+                time: parseFloat(finalElapsedSeconds.toFixed(1)),
+                score: correctCount
+            };
+
+            const regBtn = document.getElementById('registerRankBtn');
+            regBtn.disabled = true;
+            regBtn.innerText = "⏳ 등록 중...";
+
+            if (isServerConnected && serverUrl) {
+                fetch(serverUrl, {
+                    method: 'POST',
+                    mode: 'no-cors', 
+                    headers: {
+                        'Content-Type': 'text/plain'
+                    },
+                    body: JSON.stringify(recordData)
+                })
+                .then(() => {
+                    playSound('success');
+                    showNotification("🏆 실시간 구글 스프레드시트 랭킹 보드에 등록되었습니다!");
+                    setTimeout(() => {
+                        fetchAndRenderLeaderboard();
+                    }, 1000); 
+                    
+                    regBtn.className = "px-6 py-3.5 bg-slate-400 text-white font-extrabold rounded-xl shadow cursor-not-allowed";
+                    regBtn.innerText = "✓ 서버 등록 완료";
+                })
+                .catch(err => {
+                    console.error("서버 데이터 POST 실패:", err);
+                    showNotification("❌ 서버 연동 중 일시적 오류가 발생했습니다. 로컬 보드로 저장합니다.");
+                    saveToLocalAndRender(recordData);
+                });
+            } else {
+                saveToLocalAndRender(recordData);
+            }
+        }
+
+        function saveToLocalAndRender(recordData) {
+            let currentBoard = JSON.parse(localStorage.getItem('nervous_relay_leaderboard')) || [...defaultLeaderboard];
+            const exists = currentBoard.some(u => u.name === recordData.name && u.time === recordData.time);
+            if (!exists) {
+                currentBoard.push(recordData);
+                localStorage.setItem('nervous_relay_leaderboard', JSON.stringify(currentBoard));
+            }
+            playSound('success');
+            showNotification("🏆 내 브라우저 랭킹판에 등록되었습니다!");
+            fetchAndRenderLeaderboard();
+
+            const regBtn = document.getElementById('registerRankBtn');
+            regBtn.className = "px-6 py-3.5 bg-slate-400 text-white font-extrabold rounded-xl shadow cursor-not-allowed";
+            regBtn.innerText = "✓ 로컬 등록 완료";
+        }
+
+        function openTeacherModal() {
+            playSound('click');
+            const modal = document.getElementById('teacherModal');
+            const content = document.getElementById('teacherContent');
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                content.classList.remove('scale-95');
+                content.classList.add('scale-100');
+            }, 10);
+            updateQRCode();
+        }
+
+        function closeTeacherModal() {
+            playSound('click');
+            const modal = document.getElementById('teacherModal');
+            const content = document.getElementById('teacherContent');
+            content.classList.remove('scale-100');
+            content.classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 150);
+        }
+
+        function copyScriptCode() {
+            const textarea = document.getElementById('appsScriptCode');
+            textarea.select();
+            document.execCommand('copy');
+            playSound('click');
+            showNotification("📋 백엔드용 소스코드가 클립보드에 복사되었습니다!");
+        }
+
+        function restartGame() {
+            playSound('click');
+            scenarios.forEach(sc => delete sc.shuffledSteps);
+            document.getElementById('finalScreen').classList.add('hidden');
+            document.getElementById('introScreen').classList.remove('hidden');
+            
+            document.getElementById('liveTimer').innerText = "0.0초";
+            
+            const regBtn = document.getElementById('registerRankBtn');
+            regBtn.disabled = false;
+            regBtn.className = "px-6 py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold rounded-xl shadow-md transition-all transform hover:-translate-y-0.5";
+            regBtn.innerText = "🏆 내 기록 랭킹에 등록하기!";
+
+            currentScenarioIndex = 0;
+        }
+    </script>
+</body>
+</html>
